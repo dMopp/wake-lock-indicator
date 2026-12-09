@@ -1,5 +1,7 @@
 # Wake Lock Indicator
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/zHqg7uDzJZ)
+
 Your PC won't lock or go to sleep, and you suspect a browser tab? This extension marks the tabs that
 are the usual suspects.
 
