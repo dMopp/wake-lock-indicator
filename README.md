@@ -1,5 +1,9 @@
 # Wake Lock Indicator
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Firefox Add-on](https://img.shields.io/amo/v/wake-lock-indicator?logo=firefoxbrowser&logoColor=white&label=Firefox)](https://addons.mozilla.org/firefox/addon/wake-lock-indicator/)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hfhnnfmgepmijopmlmchnadopgokapgc?logo=googlechrome&logoColor=white&label=Chrome)](https://chromewebstore.google.com/detail/hfhnnfmgepmijopmlmchnadopgokapgc)
+[![Release](https://img.shields.io/github/v/release/dMopp/wake-lock-indicator)](https://github.com/dMopp/wake-lock-indicator/releases)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/zHqg7uDzJZ)
 
 Your PC won't lock or go to sleep, and you suspect a browser tab? This extension marks the tabs that
