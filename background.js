@@ -58,6 +58,24 @@ async function listActive(tabs) {
   return result;
 }
 
+// Unter Firefox bestimmt die Seite selbst, was in tab.favIconUrl steht. Abgerufen wird nur,
+// was die Seite ohnehin laden darf: data:-URLs oder http(s) vom selben Origin wie der Tab.
+// Sonst könnte eine Seite über die Erweiterung (mit <all_urls>, also ohne CORS) Bilder von
+// Intranet- oder localhost-Adressen anfragen und das Ergebnis im eigenen DOM auslesen.
+function firefoxFaviconSource(tab) {
+  let icon;
+  let page;
+  try {
+    icon = new URL(tab.favIconUrl);
+    page = new URL(tab.url);
+  } catch {
+    return null;
+  }
+  if (icon.protocol === "data:") return icon;
+  if (icon.protocol !== "http:" && icon.protocol !== "https:") return null;
+  return icon.origin === page.origin ? icon : null;
+}
+
 // Liefert das Favicon als data-URL mit Mond-Plakette. Sie liegt immer an derselben Stelle,
 // ein bereits markiertes Favicon aus dem Browser-Cache sieht also genauso aus.
 async function badgedFavicon(tab) {
@@ -67,15 +85,20 @@ async function badgedFavicon(tab) {
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const context = canvas.getContext("2d");
   try {
-    // Firefox kennt /_favicon/ nicht, dort liefert der Tab selbst die Adresse.
-    let source = tab.favIconUrl;
-    if (!IS_FIREFOX) {
+    let response;
+    if (IS_FIREFOX) {
+      // Firefox kennt /_favicon/ nicht, dort liefert der Tab selbst die Adresse.
+      const source = firefoxFaviconSource(tab);
+      if (!source) throw new Error("favicon source not allowed");
+      // Ohne Cookies, und keine Weiterleitung, die den Abruf doch auf einen fremden Host lenkt.
+      response = await fetch(source, { credentials: "omit", redirect: "error" });
+      if (!response.ok) throw new Error(`favicon ${response.status}`);
+    } else {
       const url = new URL(chrome.runtime.getURL("/_favicon/"));
       url.searchParams.set("pageUrl", tab.url);
       url.searchParams.set("size", String(SIZE));
-      source = url;
+      response = await fetch(url);
     }
-    const response = await fetch(source);
     const bitmap = await createImageBitmap(await response.blob());
     context.drawImage(bitmap, 0, 0, SIZE, SIZE);
   } catch {
