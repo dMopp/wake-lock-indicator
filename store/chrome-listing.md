@@ -1,6 +1,6 @@
 # Chrome Web Store listing (draft)
 
-**Package:** `dist/wake-lock-indicator-0.3.1-chromium.zip`
+**Package:** `dist/wake-lock-indicator-0.3.2-chromium.zip`
 
 **Category:** Productivity > Tools
 
