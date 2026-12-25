@@ -18,7 +18,7 @@ DIRS = ["_locales", "icons"]
 def firefox_manifest(manifest):
     result = dict(manifest)
     result["background"] = {"scripts": ["background.js"]}
-    result["permissions"] = [p for p in manifest["permissions"] if p != "favicon"]
+    del result["minimum_chrome_version"]
     result["browser_specific_settings"] = {
         "gecko": {
             "id": "wake-lock-indicator@dmopp",

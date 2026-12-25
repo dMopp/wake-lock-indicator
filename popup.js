@@ -23,8 +23,13 @@ function hostOf(url) {
   }
 }
 
+let shown = "";
+
 async function render() {
   const tabs = await chrome.runtime.sendMessage({ type: "list" });
+  // Unverändert stehen lassen, sonst verliert die Tastatur alle zwei Sekunden den Fokus.
+  if (JSON.stringify(tabs) === shown) return;
+  shown = JSON.stringify(tabs);
   const list = document.getElementById("list");
   list.replaceChildren();
   document.getElementById("empty").hidden = tabs.length > 0;

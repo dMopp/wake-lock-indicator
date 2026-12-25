@@ -7,7 +7,9 @@
   const HEARTBEAT_MS = 30000;
 
   const sentinels = new Set();
-  const roots = new Set([document]);
+  // Schwache Verweise, sonst blieben entfernte Komponenten für immer im Speicher.
+  const roots = new Set();
+  const knownRoots = new WeakSet();
   const mediaElements = new Set();
   const connections = new Set();
 
@@ -30,8 +32,7 @@
   const attachShadow = Element.prototype.attachShadow;
   Element.prototype.attachShadow = function (...args) {
     const root = attachShadow.apply(this, args);
-    roots.add(root);
-    watch(root);
+    addRoot(root);
     return root;
   };
 
@@ -52,20 +53,25 @@
         return connection;
       },
     });
+    // Alter Name in Chromium für dieselbe Klasse.
+    if (window.webkitRTCPeerConnection) window.webkitRTCPeerConnection = window.RTCPeerConnection;
   }
 
-  function watch(root) {
+  function addRoot(root) {
+    if (knownRoots.has(root)) return;
+    knownRoots.add(root);
+    roots.add(new WeakRef(root));
     for (const type of ["play", "playing", "pause", "ended", "emptied"]) {
       root.addEventListener(type, report, true);
     }
   }
 
-  // Bereits geladene Seiten: Shadow-Roots von vor der Injektion einmalig einsammeln.
+  // Shadow-Roots einsammeln, die ohne attachShadow entstanden sind: vor der Injektion oder
+  // deklarativ im HTML.
   function collectRoots(root) {
     for (const element of root.querySelectorAll("*")) {
-      if (element.shadowRoot && !roots.has(element.shadowRoot)) {
-        roots.add(element.shadowRoot);
-        watch(element.shadowRoot);
+      if (element.shadowRoot && !knownRoots.has(element.shadowRoot)) {
+        addRoot(element.shadowRoot);
         collectRoots(element.shadowRoot);
       }
     }
@@ -77,7 +83,12 @@
 
   function collect() {
     const found = new Set();
-    for (const root of roots) {
+    for (const ref of roots) {
+      const root = ref.deref();
+      if (!root) {
+        roots.delete(ref);
+        continue;
+      }
       for (const element of root.querySelectorAll("video, audio")) found.add(element);
     }
     for (const element of mediaElements) {
@@ -124,8 +135,18 @@
     window.dispatchEvent(new CustomEvent("__wake-lock-indicator", { detail: serialized }));
   }
 
-  watch(document);
+  addRoot(document);
   if (document.documentElement) collectRoots(document);
+  document.addEventListener("DOMContentLoaded", () => {
+    collectRoots(document);
+    report();
+  });
+  // bridge.js wurde neu gestartet oder die Seite kam aus dem bfcache: Der Hintergrund kennt den
+  // Zustand nicht mehr.
+  window.addEventListener("__wake-lock-indicator-refresh", () => {
+    lastReport = "";
+    report();
+  });
   setInterval(report, SCAN_MS);
   report();
 })();
