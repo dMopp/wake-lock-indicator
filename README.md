@@ -18,7 +18,8 @@ Available in English and German.
 ## What it detects
 
 - Screen wake locks requested through `navigator.wakeLock`
-- Playing `video` and `audio` elements, including those in shadow DOM
+- Playing `video` and `audio` elements, including those in shadow DOM (except closed shadow roots
+  declared in HTML)
 - Connected `RTCPeerConnection`s
 - Tabs the browser reports as playing sound
 
@@ -33,6 +34,10 @@ above. That has limits:
 - **Tabs already open at install time** are only partly covered. Media and sound are detected right
   away, earlier wake lock requests and WebRTC connections only after reloading the tab.
 
+- **Some tabs show the moon without the site's icon**, because the icon is on another server that
+  doesn't let the page read it. Sites with a strict content security policy may keep their normal
+  icon. The badge and the popup are right in both cases.
+
 To confirm a suspect, close the tab and check whether your desktop goes idle again.
 
 ## Install
@@ -45,6 +50,8 @@ https://addons.mozilla.org/de/firefox/addon/wake-lock-indicator/
 
 ### Chromium-based browsers (Brave, Chrome, Edge, Vivaldi …)
 
+Chromium 111 or newer.
+
 https://chromewebstore.google.com/detail/hfhnnfmgepmijopmlmchnadopgokapgc?utm_source=item-share-cp
 
 ## Permissions
@@ -53,19 +60,18 @@ https://chromewebstore.google.com/detail/hfhnnfmgepmijopmlmchnadopgokapgc?utm_so
 | --- | --- |
 | Access to all websites | Wake locks, media and WebRTC can start on any page, and the favicon is changed there |
 | `tabs` | Show titles, addresses and sound state of suspicious tabs |
-| `scripting` | Add the detection to tabs that were already open at install time |
+| `scripting` | Add the detection to tabs that are already open when the extension starts |
 | `storage` | Remember the current state while the background script sleeps (session only) |
 | `alarms` | Regularly remove outdated entries |
-| `favicon` (Chromium only) | Read the tab's current favicon to add the moon |
 | `webNavigation` | Reset a tab's state only when a new page loads, not when a running page just changes its address |
 
 ## Privacy
 
 The extension sends nothing to the developer or to anyone else. It reads the titles and addresses of
 suspicious tabs only to show them in the popup and the toolbar tooltip, and it doesn't store them.
-The state of your tabs stays in the browser's session storage and is gone when the browser closes. In Firefox it
-requests the favicon of a marked tab from the address the browser reports for that tab, which is
-usually the website you are on.
+The state of your tabs stays in the browser's session storage and is gone when the browser closes.
+To add the moon, it requests the favicon of a marked tab again, from the address the website itself
+gives for it and with no more rights than the website has.
 
 ## Side effects on pages
 
@@ -80,11 +86,17 @@ If a page misbehaves, disable the extension and check again, then please open an
 Chromium version, so the repository folder can be loaded as an unpacked extension directly. The
 Firefox differences are applied by the build script.
 
-## Testing status
+## Testing
 
-Tested in Brave and Firefox 158 on local test pages for wake lock, video in shadow DOM and WebRTC,
-and briefly on real sites in Brave. Sound detection and adding the detection to already open tabs
-have not been tested yet.
+`python3 tests/e2e.py` checks the extension in headless Chromium and Firefox on local test pages, in
+about a minute. It needs Selenium for Python, plus `chromium`, `chromedriver`, `firefox` and
+`geckodriver` in the `PATH`. With Nix:
+
+```bash
+nix shell --impure --expr 'with import <nixpkgs> {}; [ (python3.withPackages (p: [ p.selenium ])) chromium chromedriver firefox geckodriver ]' -c python3 tests/e2e.py
+```
+
+Last run with Chromium 159, Brave 159 and Firefox 162. The oldest supported versions have not been tested.
 
 ## License
 

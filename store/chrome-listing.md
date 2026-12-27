@@ -1,6 +1,6 @@
 # Chrome Web Store listing (draft)
 
-**Package:** `dist/wake-lock-indicator-0.3.2-chromium.zip`
+**Package:** `dist/wake-lock-indicator-0.4.0-chromium.zip`
 
 **Category:** Productivity > Tools
 
@@ -54,12 +54,11 @@ Die Erweiterung sendet nichts an den Entwickler oder an andere. Titel und Adress
 
 | Permission | Justification |
 | --- | --- |
-| Host permission (`<all_urls>`) | Wake locks, media and WebRTC can start on any website. The content scripts must run on every page to detect them and to mark the favicon of suspicious tabs. |
+| Host permission (`<all_urls>`) | Wake locks, media and WebRTC can start on any website. The content scripts must run on every page to detect them and to load and mark the favicon of suspicious tabs. |
 | `tabs` | Shows the title and address of suspicious tabs in the popup, and detects which tabs play sound. |
-| `scripting` | Adds the detection to tabs that were already open when the extension was installed. |
+| `scripting` | Adds the detection to tabs that are already open when the extension starts. |
 | `storage` | Keeps the current state in session storage while the service worker is inactive. |
 | `alarms` | Regularly removes outdated entries. |
-| `favicon` | Reads the favicon of a suspicious tab to add the moon marking. |
 | `webNavigation` | Resets a tab's state only when a new page loads, not when a running page just changes its address. |
 
 **Remote code:** No. All code is in the package.
